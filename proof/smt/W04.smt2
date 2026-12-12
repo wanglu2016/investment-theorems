@@ -1,0 +1,18 @@
+(set-logic QF_NRA)
+(set-option :timeout 10000)
+(declare-const a Real)
+(declare-const b Real)
+(declare-const c Real)
+(define-fun A () Real (* (+ a c) b))
+(define-fun B () Real (* (+ b c) a))
+(assert (and (>= a 0) (>= b 0) (>= c 0)))
+(assert (> c 0))
+(assert (> b a))
+; Can the claim hold?
+(push)
+(assert (> A B))
+(check-sat)
+(pop)
+; Can its negation hold?
+(assert (not (> A B)))
+(check-sat)

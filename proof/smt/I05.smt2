@@ -1,0 +1,15 @@
+(set-logic QF_NRA)
+(set-option :timeout 10000)
+(declare-const past Real)
+(declare-const now Real)
+(declare-const later Real)
+(assert (and (>= past 0) (< past 1) (> now 0) (<= now 1) (>= later 0) (<= later 1)))
+(assert (> now past))
+; Can the claim hold?
+(push)
+(assert (<= later now))
+(check-sat)
+(pop)
+; Can its negation hold?
+(assert (not (<= later now)))
+(check-sat)

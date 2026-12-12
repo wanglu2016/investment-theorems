@@ -1,0 +1,17 @@
+(set-logic QF_NRA)
+(set-option :timeout 10000)
+(declare-const w Real)
+(declare-const a Real)
+(declare-const b Real)
+(define-fun W () Real (+ (* w a) (* (- 1 w) b)))
+(assert (and (>= w 0) (<= w 1) (>= a 0) (>= b 0)))
+(assert (<= w (/ 7 10)))
+(assert (>= b 1))
+; Can the claim hold?
+(push)
+(assert (>= W (/ 3 10)))
+(check-sat)
+(pop)
+; Can its negation hold?
+(assert (not (>= W (/ 3 10))))
+(check-sat)

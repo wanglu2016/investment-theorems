@@ -1,0 +1,17 @@
+(set-logic QF_NRA)
+(set-option :timeout 10000)
+(declare-const n Real)
+(declare-const k Real)
+(declare-const s Real)
+(define-fun D2 () Real (/ (- s) (* 2 n (- n 1))))
+(define-fun Dk () Real (/ (* (- s) k (- k 1)) (* n (- n 1) k k)))
+(assert (and (>= n 2) (>= k 2) (<= k n)))
+(assert (and (= k 5) (>= n 5)))
+; Can the claim hold?
+(push)
+(assert (= (* 5 Dk) (* 8 D2)))
+(check-sat)
+(pop)
+; Can its negation hold?
+(assert (not (= (* 5 Dk) (* 8 D2))))
+(check-sat)

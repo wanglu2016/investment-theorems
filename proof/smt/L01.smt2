@@ -1,0 +1,16 @@
+(set-logic QF_NRA)
+(set-option :timeout 10000)
+(declare-const p Real)
+(declare-const g Real)
+(declare-const l Real)
+(define-fun E () Real (- (* p g) (* (- 1 p) l)))
+(assert (and (>= p 0) (<= p 1) (> g 0) (> l 0) (<= l 1)))
+(assert (= p (/ 4 5)))
+; Can the claim hold?
+(push)
+(assert (> E 0))
+(check-sat)
+(pop)
+; Can its negation hold?
+(assert (not (> E 0)))
+(check-sat)

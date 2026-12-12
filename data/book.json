@@ -1,0 +1,2008 @@
+[
+ {
+  "id": "R01",
+  "title": "再平衡何时跑赢持有不动？",
+  "claim": "两只资产前后两期的强弱次序严格反转，当且仅当恢复原仓位能让期末财富更高。",
+  "math": "R − H = −w(1−w)(a−b)(c−d)",
+  "steps": [
+   "把初始财富设成 1。一直持有，期末财富 H = wac + (1−w)bd。",
+   "第一期末按原权重重新分配，期末财富 R = [wa+(1−w)b][wc+(1−w)d]。",
+   "相减并提取公因子。两只都有仓位时，w(1−w) 严格为正，差额的正负完全由两个相对收益差决定。"
+  ],
+  "limit": "任一期间打平，调仓差额为零。如果起初只有一只资产，恢复原比例根本不会交易。",
+  "vars": "a b c d w",
+  "base": "(and (> a 0) (> b 0) (>= c 0) (>= d 0) (>= w 0) (<= w 1))",
+  "defs": {
+   "H": "(+ (* w a c) (* (- 1 w) b d))",
+   "R": "(* (+ (* w a) (* (- 1 w) b)) (+ (* w c) (* (- 1 w) d)))",
+   "D": "(- R H)",
+   "P": "(* (- a b) (- c d))"
+  },
+  "fixed": "两只资产、两期。A、B 第一期的财富倍数为 a、b，第二期为 c、d。第一期倍数为正，第二期非负。初始 A 占 w，B 占 1−w，权重在 0 到 1 之间。中间按原比例调仓一次，可任意分割，无摩擦。H 是持有财富，R 是调仓财富，D = R − H，P = (a−b)(c−d)。",
+  "hyp": [
+   [
+    "两只资产都有持仓",
+    "(and (> w 0) (< w 1))"
+   ]
+  ],
+  "goal": "(= (> D 0) (< P 0))",
+  "expected": "yes",
+  "links": [
+   "R02",
+   "R03",
+   "R05"
+  ],
+  "scope": "全式",
+  "target": "恢复原仓位严格胜出，当且仅当两期强弱严格反转。",
+  "cases": [
+   {
+    "state": "open",
+    "models": [
+     "((a 1.0) (b 1.0) (c 0.0) (d 0.0) (w 0.0))",
+     "((a (/ 1.0 2.0)) (b 1.0) (c 1.0) (d 0.0) (w 0.0))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "yes",
+    "models": [
+     "((a 1.0) (b 1.0) (c 0.0) (d 0.0) (w (/ 1.0 2.0)))",
+     null
+    ],
+    "minimal": [
+     1
+    ]
+   }
+  ],
+  "smt": "(set-logic QF_NRA)\n(set-option :timeout 10000)\n(declare-const a Real)\n(declare-const b Real)\n(declare-const c Real)\n(declare-const d Real)\n(declare-const w Real)\n(define-fun H () Real (+ (* w a c) (* (- 1 w) b d)))\n(define-fun R () Real (* (+ (* w a) (* (- 1 w) b)) (+ (* w c) (* (- 1 w) d))))\n(define-fun D () Real (- R H))\n(define-fun P () Real (* (- a b) (- c d)))\n(assert (and (> a 0) (> b 0) (>= c 0) (>= d 0) (>= w 0) (<= w 1)))\n(assert (and (> w 0) (< w 1)))\n; Can the claim hold?\n(push)\n(assert (= (> D 0) (< P 0)))\n(check-sat)\n(pop)\n; Can its negation hold?\n(assert (not (= (> D 0) (< P 0))))\n(check-sat)\n"
+ },
+ {
+  "id": "R02",
+  "title": "两只都涨，调仓也能多赚吗？",
+  "claim": "两只资产都在上涨，只要第一期 A 领先、第二期 B 领先，恢复原仓位就会提高期末财富。",
+  "math": "a > b，c < d　⟹　D > 0",
+  "steps": [
+   "A 领先以后，它占组合的比例自动增加。",
+   "调仓把一部分财富交给了下一期表现更好的 B。即使 A 自己继续上涨，转出的这笔钱也能在 B 身上增长得更快。",
+   "试着撤掉“两期都上涨”。相对收益的变化已经足以推出结论。"
+  ],
+  "limit": "必须是在前后两个指定期间比较相对表现。只看两个价格的涨跌方向不够。",
+  "vars": "a b c d w",
+  "base": "(and (> a 0) (> b 0) (>= c 0) (>= d 0) (>= w 0) (<= w 1))",
+  "defs": {
+   "H": "(+ (* w a c) (* (- 1 w) b d))",
+   "R": "(* (+ (* w a) (* (- 1 w) b)) (+ (* w c) (* (- 1 w) d)))",
+   "D": "(- R H)",
+   "P": "(* (- a b) (- c d))"
+  },
+  "fixed": "两只资产、两期。A、B 第一期的财富倍数为 a、b，第二期为 c、d。第一期倍数为正，第二期非负。初始 A 占 w，B 占 1−w，权重在 0 到 1 之间。中间按原比例调仓一次，可任意分割，无摩擦。H 是持有财富，R 是调仓财富，D = R − H，P = (a−b)(c−d)。",
+  "hyp": [
+   [
+    "两只资产都有持仓",
+    "(and (> w 0) (< w 1))"
+   ],
+   [
+    "第一期 A 跑赢 B",
+    "(> a b)"
+   ],
+   [
+    "第二期 B 跑赢 A",
+    "(> d c)"
+   ],
+   [
+    "两只每期都上涨",
+    "(and (> a 1) (> b 1) (> c 1) (> d 1))"
+   ]
+  ],
+  "goal": "(> D 0)",
+  "expected": "yes",
+  "links": [
+   "R01",
+   "R04"
+  ],
+  "scope": "全式",
+  "target": "恢复原仓位后的财富严格高于持有不动。",
+  "cases": [
+   {
+    "state": "open",
+    "models": [
+     "((a (/ 1.0 2.0)) (b 1.0) (c 1.0) (d 0.0) (w (/ 1.0 2.0)))",
+     "((a 1.0) (b 1.0) (c 0.0) (d 0.0) (w 0.0))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((a (/ 1.0 2.0)) (b 1.0) (c 1.0) (d 0.0) (w (/ 1.0 2.0)))",
+     "((a 1.0) (b 1.0) (c 0.0) (d 0.0) (w (/ 1.0 2.0)))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((a 2.0) (b 1.0) (c 0.0) (d 1.0) (w (/ 1.0 2.0)))",
+     "((a 2.0) (b 1.0) (c 0.0) (d 0.0) (w 0.0))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((a 2.0) (b 1.0) (c 0.0) (d 1.0) (w (/ 1.0 2.0)))",
+     "((a 2.0) (b 1.0) (c 0.0) (d 0.0) (w (/ 1.0 2.0)))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((a 2.0) (b 1.0) (c 0.0) (d 1.0) (w (/ 1.0 2.0)))",
+     "((a 1.0) (b 1.0) (c 0.0) (d 1.0) (w 0.0))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((a 2.0) (b 1.0) (c 0.0) (d 1.0) (w (/ 1.0 2.0)))",
+     "((a (/ 1.0 2.0)) (b 1.0) (c 0.0) (d 1.0) (w (/ 1.0 2.0)))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((a 2.0) (b 1.0) (c 0.0) (d 1.0) (w (/ 1.0 2.0)))",
+     "((a 2.0) (b 1.0) (c 0.0) (d 1.0) (w 0.0))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "yes",
+    "models": [
+     "((a 2.0) (b 1.0) (c 0.0) (d 1.0) (w (/ 1.0 2.0)))",
+     null
+    ],
+    "minimal": [
+     7
+    ]
+   },
+   {
+    "state": "open",
+    "models": [
+     "((a (/ 3.0 2.0)) (b 2.0) (c 3.0) (d 2.0) (w (/ 1.0 2.0)))",
+     "((a 2.0) (b 2.0) (c 2.0) (d 2.0) (w 0.0))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((a (/ 3.0 2.0)) (b 2.0) (c 3.0) (d 2.0) (w (/ 1.0 2.0)))",
+     "((a 2.0) (b 2.0) (c 2.0) (d 2.0) (w (/ 1.0 2.0)))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((a 3.0) (b 2.0) (c (/ 3.0 2.0)) (d 2.0) (w (/ 1.0 2.0)))",
+     "((a 3.0) (b 2.0) (c 2.0) (d 2.0) (w 0.0))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((a 3.0) (b 2.0) (c (/ 3.0 2.0)) (d 2.0) (w (/ 1.0 2.0)))",
+     "((a 3.0) (b 2.0) (c 3.0) (d 2.0) (w (/ 1.0 2.0)))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((a 3.0) (b 2.0) (c (/ 3.0 2.0)) (d 2.0) (w (/ 1.0 2.0)))",
+     "((a 2.0) (b 2.0) (c (/ 3.0 2.0)) (d 2.0) (w 0.0))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((a 3.0) (b 2.0) (c (/ 3.0 2.0)) (d 2.0) (w (/ 1.0 2.0)))",
+     "((a (/ 3.0 2.0)) (b 2.0) (c (/ 3.0 2.0)) (d 2.0) (w (/ 1.0 2.0)))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((a 3.0) (b 2.0) (c (/ 3.0 2.0)) (d 2.0) (w (/ 1.0 2.0)))",
+     "((a 3.0) (b 2.0) (c (/ 3.0 2.0)) (d 2.0) (w 0.0))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "yes",
+    "models": [
+     "((a 3.0) (b 2.0) (c (/ 3.0 2.0)) (d 2.0) (w (/ 1.0 2.0)))",
+     null
+    ],
+    "minimal": [
+     7
+    ]
+   }
+  ],
+  "smt": "(set-logic QF_NRA)\n(set-option :timeout 10000)\n(declare-const a Real)\n(declare-const b Real)\n(declare-const c Real)\n(declare-const d Real)\n(declare-const w Real)\n(define-fun H () Real (+ (* w a c) (* (- 1 w) b d)))\n(define-fun R () Real (* (+ (* w a) (* (- 1 w) b)) (+ (* w c) (* (- 1 w) d))))\n(define-fun D () Real (- R H))\n(define-fun P () Real (* (- a b) (- c d)))\n(assert (and (> a 0) (> b 0) (>= c 0) (>= d 0) (>= w 0) (<= w 1)))\n(assert (and (> w 0) (< w 1)))\n(assert (> a b))\n(assert (> d c))\n(assert (and (> a 1) (> b 1) (> c 1) (> d 1)))\n; Can the claim hold?\n(push)\n(assert (> D 0))\n(check-sat)\n(pop)\n; Can its negation hold?\n(assert (not (> D 0)))\n(check-sat)\n"
+ },
+ {
+  "id": "R03",
+  "title": "五五开会把调仓效果放到最大吗？",
+  "claim": "对同一组价格路径，初始各一半、期中恢复各一半，使两种策略的财富差绝对值达到最大。",
+  "math": "w(1−w) = ¼ − (w−½)²",
+  "steps": [
+   "固定价格后，差额的绝对值等于 ",
+   "P",
+   " 乘以 w(1−w)。",
+   "平方项非负，权重为一半时系数取到 ¼。验证式两边同时平方以去掉绝对值。"
+  ],
+  "limit": "持仓五五开也可能把调仓损失放到最大。若 P 为零，每种比例都一样。",
+  "vars": "a b c d w",
+  "base": "(and (> a 0) (> b 0) (>= c 0) (>= d 0) (>= w 0) (<= w 1))",
+  "defs": {
+   "H": "(+ (* w a c) (* (- 1 w) b d))",
+   "R": "(* (+ (* w a) (* (- 1 w) b)) (+ (* w c) (* (- 1 w) d)))",
+   "D": "(- R H)",
+   "P": "(* (- a b) (- c d))"
+  },
+  "fixed": "两只资产、两期。A、B 第一期的财富倍数为 a、b，第二期为 c、d。第一期倍数为正，第二期非负。初始 A 占 w，B 占 1−w，权重在 0 到 1 之间。中间按原比例调仓一次，可任意分割，无摩擦。H 是持有财富，R 是调仓财富，D = R − H，P = (a−b)(c−d)。",
+  "hyp": [],
+  "goal": "(<= (* 16 D D) (* P P))",
+  "expected": "yes",
+  "links": [
+   "R01",
+   "R05"
+  ],
+  "scope": "全式",
+  "target": "财富差绝对值不超过 |(a−b)(c−d)| / 4，即等权时的绝对差。",
+  "cases": [
+   {
+    "state": "yes",
+    "models": [
+     "((a 1.0) (b 1.0) (c 0.0) (d 0.0) (w 0.0))",
+     null
+    ],
+    "minimal": [
+     0
+    ]
+   }
+  ],
+  "smt": "(set-logic QF_NRA)\n(set-option :timeout 10000)\n(declare-const a Real)\n(declare-const b Real)\n(declare-const c Real)\n(declare-const d Real)\n(declare-const w Real)\n(define-fun H () Real (+ (* w a c) (* (- 1 w) b d)))\n(define-fun R () Real (* (+ (* w a) (* (- 1 w) b)) (+ (* w c) (* (- 1 w) d))))\n(define-fun D () Real (- R H))\n(define-fun P () Real (* (- a b) (- c d)))\n(assert (and (> a 0) (> b 0) (>= c 0) (>= d 0) (>= w 0) (<= w 1)))\n; Can the claim hold?\n(push)\n(assert (<= (* 16 D D) (* P P)))\n(check-sat)\n(pop)\n; Can its negation hold?\n(assert (not (<= (* 16 D D) (* P P))))\n(check-sat)\n"
+ },
+ {
+  "id": "R04",
+  "title": "强者恒强时，调仓会多赚吗？",
+  "claim": "如果 A 两期都严格跑赢 B，恢复原比例会比持有不动赚得更多。",
+  "math": "a > b，c > d　⟹　D < 0",
+  "steps": [
+   "这是待检验的直觉。第一期过后，持有不动的组合对 A 的权重更大。",
+   "第二期 A 依然领先，调低 A 的权重损害了收益。",
+   "在当前前提下，求解器能直接推出原说法的否定。"
+  ],
+  "limit": "这项比较针对期末财富，不说明调仓对集中风险的影响。",
+  "vars": "a b c d w",
+  "base": "(and (> a 0) (> b 0) (>= c 0) (>= d 0) (>= w 0) (<= w 1))",
+  "defs": {
+   "H": "(+ (* w a c) (* (- 1 w) b d))",
+   "R": "(* (+ (* w a) (* (- 1 w) b)) (+ (* w c) (* (- 1 w) d)))",
+   "D": "(- R H)",
+   "P": "(* (- a b) (- c d))"
+  },
+  "fixed": "两只资产、两期。A、B 第一期的财富倍数为 a、b，第二期为 c、d。第一期倍数为正，第二期非负。初始 A 占 w，B 占 1−w，权重在 0 到 1 之间。中间按原比例调仓一次，可任意分割，无摩擦。H 是持有财富，R 是调仓财富，D = R − H，P = (a−b)(c−d)。",
+  "hyp": [
+   [
+    "两只资产都有持仓",
+    "(and (> w 0) (< w 1))"
+   ],
+   [
+    "第一期 A 跑赢 B",
+    "(> a b)"
+   ],
+   [
+    "第二期 A 仍然领先",
+    "(> c d)"
+   ]
+  ],
+  "goal": "(> D 0)",
+  "expected": "no",
+  "links": [
+   "R01",
+   "R02"
+  ],
+  "scope": "全式",
+  "target": "恢复原仓位后的财富严格高于持有不动。",
+  "cases": [
+   {
+    "state": "open",
+    "models": [
+     "((a (/ 1.0 2.0)) (b 1.0) (c 1.0) (d 0.0) (w (/ 1.0 2.0)))",
+     "((a 1.0) (b 1.0) (c 0.0) (d 0.0) (w 0.0))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((a (/ 1.0 2.0)) (b 1.0) (c 1.0) (d 0.0) (w (/ 1.0 2.0)))",
+     "((a 1.0) (b 1.0) (c 0.0) (d 0.0) (w (/ 1.0 2.0)))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((a 2.0) (b 1.0) (c 0.0) (d 1.0) (w (/ 1.0 2.0)))",
+     "((a 2.0) (b 1.0) (c 0.0) (d 0.0) (w 0.0))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((a 2.0) (b 1.0) (c 0.0) (d 1.0) (w (/ 1.0 2.0)))",
+     "((a 2.0) (b 1.0) (c 0.0) (d 0.0) (w (/ 1.0 2.0)))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((a (/ 1.0 2.0)) (b 1.0) (c 1.0) (d 0.0) (w (/ 1.0 2.0)))",
+     "((a 1.0) (b 1.0) (c 1.0) (d 0.0) (w 0.0))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((a (/ 1.0 2.0)) (b 1.0) (c 1.0) (d 0.0) (w (/ 1.0 2.0)))",
+     "((a 2.0) (b 1.0) (c 1.0) (d 0.0) (w (/ 1.0 2.0)))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "no",
+    "models": [
+     null,
+     "((a 2.0) (b 1.0) (c 1.0) (d 0.0) (w 0.0))"
+    ],
+    "minimal": [
+     6
+    ]
+   },
+   {
+    "state": "no",
+    "models": [
+     null,
+     "((a 2.0) (b 1.0) (c 1.0) (d 0.0) (w (/ 1.0 2.0)))"
+    ],
+    "minimal": [
+     6
+    ]
+   }
+  ],
+  "smt": "(set-logic QF_NRA)\n(set-option :timeout 10000)\n(declare-const a Real)\n(declare-const b Real)\n(declare-const c Real)\n(declare-const d Real)\n(declare-const w Real)\n(define-fun H () Real (+ (* w a c) (* (- 1 w) b d)))\n(define-fun R () Real (* (+ (* w a) (* (- 1 w) b)) (+ (* w c) (* (- 1 w) d))))\n(define-fun D () Real (- R H))\n(define-fun P () Real (* (- a b) (- c d)))\n(assert (and (> a 0) (> b 0) (>= c 0) (>= d 0) (>= w 0) (<= w 1)))\n(assert (and (> w 0) (< w 1)))\n(assert (> a b))\n(assert (> c d))\n; Can the claim hold?\n(push)\n(assert (> D 0))\n(check-sat)\n(pop)\n; Can its negation hold?\n(assert (not (> D 0)))\n(check-sat)\n"
+ },
+ {
+  "id": "R05",
+  "title": "强弱反转够不够覆盖交易成本？",
+  "claim": "两股强弱已经反转，计入成本后，恢复等权的期末财富仍然更高。",
+  "math": "净优势 = (a−b)(d−c) / 4 − f",
+  "steps": [
+   "以第一期 A 领先 40 个百分点、第二期 B 领先 20 个百分点为例，毛优势是初始本金的 2%。",
+   "成本若为本金的 1%，净赚 1 个百分点。若为 3%，净损失 1 个百分点。",
+   "只知有反转，尚不能判定净优势的符号。"
+  ],
+  "limit": "这里 f 是总损耗折到期末的金额比例，和按交易金额收取的费率不同。",
+  "vars": "a b c d f",
+  "base": "(and (> a 0) (> b 0) (>= c 0) (>= d 0) (>= f 0))",
+  "defs": {
+   "G": "(/ (* (- a b) (- d c)) 4)",
+   "T": "(- G f)"
+  },
+  "fixed": "A 和 B 各一半，a、b 是第一期财富倍数，c、d 是第二期倍数。第一期倍数为正，第二期非负。期中恢复等权，损耗非负。G 为无摩擦的调仓优势。f 是把全部增量交易损耗折算到期末后占初始本金的比例，T 是净优势。",
+  "hyp": [
+   [
+    "第一期 A 跑赢 B",
+    "(> a b)"
+   ],
+   [
+    "第二期 B 跑赢 A",
+    "(> d c)"
+   ],
+   [
+    "存在正的交易损耗",
+    "(> f 0)"
+   ]
+  ],
+  "goal": "(> T 0)",
+  "expected": "open",
+  "links": [
+   "R01",
+   "R06"
+  ],
+  "scope": "全式",
+  "target": "恢复等权的净优势 T 严格大于零。",
+  "cases": [
+   {
+    "state": "open",
+    "models": [
+     "((a (/ 1.0 2.0)) (b 1.0) (c 1.0) (d 0.0) (f 0.0))",
+     "((a 1.0) (b 1.0) (c 0.0) (d 0.0) (f 0.0))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((a 2.0) (b 1.0) (c 0.0) (d 1.0) (f 0.0))",
+     "((a 2.0) (b 1.0) (c 0.0) (d 0.0) (f 0.0))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((a 2.0) (b 1.0) (c 0.0) (d 1.0) (f 0.0))",
+     "((a (/ 1.0 2.0)) (b 1.0) (c 0.0) (d 1.0) (f 0.0))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((a 2.0) (b 1.0) (c 0.0) (d 1.0) (f 0.0))",
+     "((a 2.0) (b 1.0) (c 0.0) (d 1.0) (f 2.0))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((a (/ 1.0 2.0)) (b 1.0) (c 9.0) (d 0.0) (f 1.0))",
+     "((a 1.0) (b 1.0) (c 0.0) (d 0.0) (f 1.0))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((a 2.0) (b 1.0) (c 0.0) (d 5.0) (f 1.0))",
+     "((a 2.0) (b 1.0) (c 0.0) (d 0.0) (f 1.0))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((a 6.0) (b 1.0) (c 0.0) (d 1.0) (f 1.0))",
+     "((a 1.0) (b 1.0) (c 0.0) (d 1.0) (f 1.0))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((a 2.0) (b 1.0) (c 0.0) (d 5.0) (f 1.0))",
+     "((a 2.0) (b 1.0) (c 0.0) (d 1.0) (f 1.0))"
+    ],
+    "minimal": []
+   }
+  ],
+  "smt": "(set-logic QF_NRA)\n(set-option :timeout 10000)\n(declare-const a Real)\n(declare-const b Real)\n(declare-const c Real)\n(declare-const d Real)\n(declare-const f Real)\n(define-fun G () Real (/ (* (- a b) (- d c)) 4))\n(define-fun T () Real (- G f))\n(assert (and (> a 0) (> b 0) (>= c 0) (>= d 0) (>= f 0)))\n(assert (> a b))\n(assert (> d c))\n(assert (> f 0))\n; Can the claim hold?\n(push)\n(assert (> T 0))\n(check-sat)\n(pop)\n; Can its negation hold?\n(assert (not (> T 0)))\n(check-sat)\n"
+ },
+ {
+  "id": "R06",
+  "title": "知道收益差下限，能保证调仓有效吗？",
+  "claim": "第一期 A 至少领先 20 个百分点，第二期 B 至少领先 20 个百分点，总损耗低于初始本金的 1%，恢复等权必有净优势。",
+  "math": "0.20 × 0.20 / 4 = 1%",
+  "steps": [
+   "强弱差的乘积给出毛优势下界 1%。",
+   "损耗严格小于这个数，净优势严格为正。",
+   "依次撤掉一条前提，可以看到保证在哪一步失效。"
+  ],
+  "limit": "这是结算时的条件命题。买入当时通常不知道下一期的收益差。",
+  "vars": "a b c d f",
+  "base": "(and (> a 0) (> b 0) (>= c 0) (>= d 0) (>= f 0))",
+  "defs": {
+   "G": "(/ (* (- a b) (- d c)) 4)",
+   "T": "(- G f)"
+  },
+  "fixed": "A 和 B 各一半，a、b 是第一期财富倍数，c、d 是第二期倍数。第一期倍数为正，第二期非负。期中恢复等权，损耗非负。G 为无摩擦的调仓优势。f 是把全部增量交易损耗折算到期末后占初始本金的比例，T 是净优势。",
+  "hyp": [
+   [
+    "第一期 A 至少领先 20 个百分点",
+    "(>= (- a b) (/ 1 5))"
+   ],
+   [
+    "第二期 B 至少领先 20 个百分点",
+    "(>= (- d c) (/ 1 5))"
+   ],
+   [
+    "损耗低于本金 1%",
+    "(< f (/ 1 100))"
+   ]
+  ],
+  "goal": "(> T 0)",
+  "expected": "yes",
+  "links": [
+   "R05",
+   "R07"
+  ],
+  "scope": "全式",
+  "target": "恢复等权的净优势 T 严格大于零。",
+  "cases": [
+   {
+    "state": "open",
+    "models": [
+     "((a (/ 1.0 2.0)) (b 1.0) (c 1.0) (d 0.0) (f 0.0))",
+     "((a 1.0) (b 1.0) (c 0.0) (d 0.0) (f 0.0))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((a 3.0) (b 1.0) (c 0.0) (d 1.0) (f 0.0))",
+     "((a 3.0) (b 1.0) (c 0.0) (d 0.0) (f 0.0))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((a 2.0) (b 1.0) (c 0.0) (d 2.0) (f 0.0))",
+     "((a (/ 1.0 2.0)) (b 1.0) (c 0.0) (d 2.0) (f 0.0))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((a 3.0) (b 1.0) (c 0.0) (d 2.0) (f 0.0))",
+     "((a 3.0) (b 1.0) (c 0.0) (d 2.0) (f 2.0))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((a (/ 1.0 2.0)) (b 1.0) (c 1.0) (d 0.0) (f 0.0))",
+     "((a 1.0) (b 1.0) (c 0.0) (d 0.0) (f 0.0))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((a 3.0) (b 1.0) (c 0.0) (d 1.0) (f 0.0))",
+     "((a 3.0) (b 1.0) (c 0.0) (d 0.0) (f 0.0))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((a 2.0) (b 1.0) (c 0.0) (d 2.0) (f 0.0))",
+     "((a (/ 1.0 2.0)) (b 1.0) (c 0.0) (d 2.0) (f 0.0))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "yes",
+    "models": [
+     "((a 3.0) (b 1.0) (c 0.0) (d 2.0) (f 0.0))",
+     null
+    ],
+    "minimal": [
+     7
+    ]
+   }
+  ],
+  "smt": "(set-logic QF_NRA)\n(set-option :timeout 10000)\n(declare-const a Real)\n(declare-const b Real)\n(declare-const c Real)\n(declare-const d Real)\n(declare-const f Real)\n(define-fun G () Real (/ (* (- a b) (- d c)) 4))\n(define-fun T () Real (- G f))\n(assert (and (> a 0) (> b 0) (>= c 0) (>= d 0) (>= f 0)))\n(assert (>= (- a b) (/ 1 5)))\n(assert (>= (- d c) (/ 1 5)))\n(assert (< f (/ 1 100)))\n; Can the claim hold?\n(push)\n(assert (> T 0))\n(check-sat)\n(pop)\n; Can its negation hold?\n(assert (not (> T 0)))\n(check-sat)\n"
+ },
+ {
+  "id": "R07",
+  "title": "五股组合的平均调仓效果是两股的几倍？",
+  "claim": "同一股票池中，所有五股组合的平均调仓差额，恰好是所有两股组合平均差额的 1.6 倍。",
+  "math": "Dₖ = 2(k−1) / k × D₂",
+  "steps": [
+   "写出 k 股的两期收益倍数 xᵢ、yᵢ。调仓财富是两期平均倍数之积，持有财富是逐股乘积的平均。",
+   "相减并展开，得到对每个 i < j 的 −(xᵢ−xⱼ)(yᵢ−yⱼ) / k² 求和，即两期横截面总体协方差的相反数。",
+   "每对股票同时入选的比例为 k(k−1)/[n(n−1)]。用它乘上全池的和，再除以 −k² 就得到 Dₖ。代入 k=2 和 k=5 后交叉相乘。"
+  ],
+  "limit": "机器核对计数之后的比例化简。任意规模的求和与计数由上文论证，小规模另有穷举测试。结论不涉及单一组合、风险或胜率。",
+  "vars": "n k s",
+  "base": "(and (>= n 2) (>= k 2) (<= k n))",
+  "defs": {
+   "D2": "(/ (- s) (* 2 n (- n 1)))",
+   "Dk": "(/ (* (- s) k (- k 1)) (* n (- n 1) k k))"
+  },
+  "fixed": "固定 n 只资产，两期，中途仅恢复等权一次，无交易成本。对所有等可能的 k 股子集取平均。s 为全池各股对两期收益差的乘积之和。计数时 n、k 取整数，代数式在更大的实数域验证。",
+  "hyp": [
+   [
+    "选择五只且池内至少有五只",
+    "(and (= k 5) (>= n 5))"
+   ]
+  ],
+  "goal": "(= (* 5 Dk) (* 8 D2))",
+  "expected": "yes",
+  "links": [
+   "R01",
+   "C01"
+  ],
+  "scope": "代数部分",
+  "target": "k 股组合的平均调仓差额等于两股组合平均差额的 1.6 倍。",
+  "cases": [
+   {
+    "state": "open",
+    "models": [
+     "((n 6.0) (k 5.0) (s 1.0))",
+     "((n 6.0) (k 2.0) (s 1.0))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "yes",
+    "models": [
+     "((n 6.0) (k 5.0) (s 1.0))",
+     null
+    ],
+    "minimal": [
+     1
+    ]
+   }
+  ],
+  "smt": "(set-logic QF_NRA)\n(set-option :timeout 10000)\n(declare-const n Real)\n(declare-const k Real)\n(declare-const s Real)\n(define-fun D2 () Real (/ (- s) (* 2 n (- n 1))))\n(define-fun Dk () Real (/ (* (- s) k (- k 1)) (* n (- n 1) k k)))\n(assert (and (>= n 2) (>= k 2) (<= k n)))\n(assert (and (= k 5) (>= n 5)))\n; Can the claim hold?\n(push)\n(assert (= (* 5 Dk) (* 8 D2)))\n(check-sat)\n(pop)\n; Can its negation hold?\n(assert (not (= (* 5 Dk) (* 8 D2))))\n(check-sat)\n"
+ },
+ {
+  "id": "R08",
+  "title": "多数配对赢了，平均一定赚钱吗？",
+  "claim": "如果三组股票配对中有两组因恢复等权而获益，三组的平均调仓差额一定为正。",
+  "math": "平均差 = (AB + AC + BC) / 3",
+  "steps": [
+   "以百分数计，第一期三股分别涨 0、80、100，第二期分别涨 20、100、0。",
+   "三对调仓效果分别是 −16、+5、+5 个百分点。赢两次，平均却少赚 2 个百分点。",
+   "把第一期改成 0、10、100，第二期仍为 20、100、0。三组分别为 −2、+5、+22.5，平均差变为正。"
+  ],
+  "limit": "两套数字有相同的强弱次序，结果相反。胜率只保留了符号。",
+  "vars": "x y z p q r",
+  "base": "(and (> x 0) (> y 0) (> z 0) (>= p 0) (>= q 0) (>= r 0))",
+  "defs": {
+   "AB": "(/ (* (- y x) (- p q)) 4)",
+   "AC": "(/ (* (- z x) (- p r)) 4)",
+   "BC": "(/ (* (- z y) (- q r)) 4)"
+  },
+  "fixed": "三只股票，首期财富倍数 x、y、z，次期 p、q、r。AB、AC、BC 是各对恢复等权相对持有不动的财富差，假定无摩擦。",
+  "hyp": [
+   [
+    "首期 C 强于 B，B 强于 A",
+    "(and (< x y) (< y z))"
+   ],
+   [
+    "次期 B 强于 A，A 强于 C",
+    "(and (> q p) (> p r))"
+   ]
+  ],
+  "goal": "(> (+ AB AC BC) 0)",
+  "expected": "open",
+  "links": [
+   "R07",
+   "L01"
+  ],
+  "scope": "全式",
+  "target": "三对股票的平均调仓差额严格大于零。",
+  "cases": [
+   {
+    "state": "open",
+    "models": [
+     "((x 1.0) (y 2.0) (z 1.0) (p 0.0) (q 0.0) (r 1.0))",
+     "((x 1.0) (y 1.0) (z 1.0) (p 0.0) (q 0.0) (r 0.0))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((x (/ 1.0 2.0)) (y 1.0) (z 2.0) (p 1.0) (q 0.0) (r 0.0))",
+     "((x (/ 1.0 2.0)) (y 1.0) (z 2.0) (p 0.0) (q 0.0) (r 0.0))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((x 1.0) (y (/ 1.0 2.0)) (z 1.0) (p 1.0) (q 2.0) (r 0.0))",
+     "((x 1.0) (y 2.0) (z 1.0) (p 1.0) (q 2.0) (r 0.0))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((x (/ 1.0 2.0)) (y 1.0) (z 2.0) (p 1.0) (q 2.0) (r 0.0))",
+     "((x (/ 1.0 2.0)) (y 1.0) (z (/ 5.0 4.0)) (p 1.0) (q 2.0) (r (/ 7.0 8.0)))"
+    ],
+    "minimal": []
+   }
+  ],
+  "smt": "(set-logic QF_NRA)\n(set-option :timeout 10000)\n(declare-const x Real)\n(declare-const y Real)\n(declare-const z Real)\n(declare-const p Real)\n(declare-const q Real)\n(declare-const r Real)\n(define-fun AB () Real (/ (* (- y x) (- p q)) 4))\n(define-fun AC () Real (/ (* (- z x) (- p r)) 4))\n(define-fun BC () Real (/ (* (- z y) (- q r)) 4))\n(assert (and (> x 0) (> y 0) (> z 0) (>= p 0) (>= q 0) (>= r 0)))\n(assert (and (< x y) (< y z)))\n(assert (and (> q p) (> p r)))\n; Can the claim hold?\n(push)\n(assert (> (+ AB AC BC) 0))\n(check-sat)\n(pop)\n; Can its negation hold?\n(assert (not (> (+ AB AC BC) 0)))\n(check-sat)\n"
+ },
+ {
+  "id": "C01",
+  "title": "99.8% 的排序准确率，能买到最差五只吗？",
+  "claim": "5,000 只股票里，把真实末五名整组提到最前，其余相对次序不动，全部股票对的排序准确率仍超过 99.8%。",
+  "math": "错误数 = k(n−k)",
+  "steps": [
+   "末五名内部的顺序保持正确，其余 4,995 名内部也一样。",
+   "恰好错了 5 × 4,995 = 24,975 对，总数为 12,497,500 对。",
+   "因此正确率约 99.80004%。这给出了一个真实前五名全部落选的构造。"
+  ],
+  "limit": "形式化部分核对计数后的精确不等式。股票对正确率和选中前五的比例是不同指标。",
+  "vars": "n k m e",
+  "base": "(and (>= n 2) (>= k 1) (< k n) (>= m 0) (<= m k) (<= m (- n k)) (>= e (* m m)) (<= (* 2 e) (* n (- n 1))))",
+  "defs": {
+   "pairs": "(/ (* n (- n 1)) 2)",
+   "acc": "(- 1 (/ e pairs))"
+  },
+  "fixed": "无并列的完整排名。n 是股票数，k 是入选数，m 是真实前 k 名中落选的只数，e 为顺序错误的股票对数。m 位落选者各自被 m 位入选的后排股压过，所以 e ≥ m²。计数按整数解释，代数检验允许实数。",
+  "hyp": [
+   [
+    "共 5,000 只，取前五",
+    "(and (= n 5000) (= k 5))"
+   ],
+   [
+    "把末 k 名整组提到最前，n ≥ 2k",
+    "(and (>= n (* 2 k)) (= m k) (= e (* k (- n k))))"
+   ]
+  ],
+  "goal": "(> acc (/ 998 1000))",
+  "expected": "yes",
+  "links": [
+   "C02",
+   "C03"
+  ],
+  "scope": "代数部分",
+  "target": "全部股票对的排序准确率严格超过 99.8%。",
+  "cases": [
+   {
+    "state": "open",
+    "models": [
+     "((n 5000.0) (k 5.0) (m 5.0) (e 24975.0))",
+     "((n 5000.0) (k 5.0) (m 5.0) (e 12497500.0))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((n 5000.0) (k 5.0) (m 5.0) (e 24975.0))",
+     "((n 5000.0) (k 5.0) (m 5.0) (e 12497500.0))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((n 5000.0) (k 5.0) (m 5.0) (e 24975.0))",
+     "((n 10.0) (k 5.0) (m 5.0) (e 25.0))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "yes",
+    "models": [
+     "((n 5000.0) (k 5.0) (m 5.0) (e 24975.0))",
+     null
+    ],
+    "minimal": [
+     3
+    ]
+   }
+  ],
+  "smt": "(set-logic QF_NRA)\n(set-option :timeout 10000)\n(declare-const n Real)\n(declare-const k Real)\n(declare-const m Real)\n(declare-const e Real)\n(define-fun pairs () Real (/ (* n (- n 1)) 2))\n(define-fun acc () Real (- 1 (/ e pairs)))\n(assert (and (>= n 2) (>= k 1) (< k n) (>= m 0) (<= m k) (<= m (- n k)) (>= e (* m m)) (<= (* 2 e) (* n (- n 1)))))\n(assert (and (= n 5000) (= k 5)))\n(assert (and (>= n (* 2 k)) (= m k) (= e (* k (- n k)))))\n; Can the claim hold?\n(push)\n(assert (> acc (/ 998 1000)))\n(check-sat)\n(pop)\n; Can its negation hold?\n(assert (not (> acc (/ 998 1000))))\n(check-sat)\n"
+ },
+ {
+  "id": "C02",
+  "title": "前五名全落选，最少要错几对？",
+  "claim": "若前五恰好全部落选，至少有 25 对股票的顺序被排错。",
+  "math": "e ≥ m²",
+  "steps": [
+   "把真实前五和预测前五画成两个集合。每个真实落选者都必须被所有错误入选者超越。",
+   "5 名落选者与 5 名误选者组成 25 个不同的错误对。",
+   "在至少十只股票的池中，直接交换第一至五名与第六至十名两个区块，恰好达到下界。"
+  ],
+  "limit": "下界由计数推导，机器验证给定该下界后的结论。并列名次需要先定义打破平局的方法。",
+  "vars": "n k m e",
+  "base": "(and (>= n 2) (>= k 1) (< k n) (>= m 0) (<= m k) (<= m (- n k)) (>= e (* m m)) (<= (* 2 e) (* n (- n 1))))",
+  "defs": {
+   "pairs": "(/ (* n (- n 1)) 2)",
+   "acc": "(- 1 (/ e pairs))"
+  },
+  "fixed": "无并列的完整排名。n 是股票数，k 是入选数，m 是真实前 k 名中落选的只数，e 为顺序错误的股票对数。m 位落选者各自被 m 位入选的后排股压过，所以 e ≥ m²。计数按整数解释，代数检验允许实数。",
+  "hyp": [
+   [
+    "选取五只",
+    "(= k 5)"
+   ],
+   [
+    "真实前 k 名全部落选",
+    "(= m k)"
+   ]
+  ],
+  "goal": "(>= e 25)",
+  "expected": "yes",
+  "links": [
+   "C01",
+   "C03"
+  ],
+  "scope": "代数部分",
+  "target": "至少有 25 对股票排错。",
+  "cases": [
+   {
+    "state": "open",
+    "models": [
+     "((n 10.0) (k 5.0) (m 5.0) (e 25.0))",
+     "((n 10.0) (k 2.0) (m 2.0) (e 4.0))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((n 10.0) (k 5.0) (m 5.0) (e 25.0))",
+     "((n 10.0) (k 5.0) (m 0.0) (e 0.0))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((n 10.0) (k 5.0) (m 5.0) (e 25.0))",
+     "((n 10.0) (k 2.0) (m 2.0) (e 4.0))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "yes",
+    "models": [
+     "((n 10.0) (k 5.0) (m 5.0) (e 25.0))",
+     null
+    ],
+    "minimal": [
+     3
+    ]
+   }
+  ],
+  "smt": "(set-logic QF_NRA)\n(set-option :timeout 10000)\n(declare-const n Real)\n(declare-const k Real)\n(declare-const m Real)\n(declare-const e Real)\n(define-fun pairs () Real (/ (* n (- n 1)) 2))\n(define-fun acc () Real (- 1 (/ e pairs)))\n(assert (and (>= n 2) (>= k 1) (< k n) (>= m 0) (<= m k) (<= m (- n k)) (>= e (* m m)) (<= (* 2 e) (* n (- n 1)))))\n(assert (= k 5))\n(assert (= m k))\n; Can the claim hold?\n(push)\n(assert (>= e 25))\n(check-sat)\n(pop)\n; Can its negation hold?\n(assert (not (>= e 25)))\n(check-sat)\n"
+ },
+ {
+  "id": "C03",
+  "title": "只错八对，前五至少能保住几个？",
+  "claim": "在全部股票对中最多错八对，选出的五只里至少有三只真实前五名。",
+  "math": "m² ≤ 8　⟹　整数 m ≤ 2",
+  "steps": [
+   "如果丢掉三只，单这三只与三只替代者之间就至少错九对。",
+   "最多能丢两只。将第四、五名与第六、七名成组交换只错四对，已经能丢两只。"
+  ],
+  "limit": "公式验证 k−m > 2。再用命中数量必为整数得到结论。",
+  "vars": "n k m e",
+  "base": "(and (>= n 2) (>= k 1) (< k n) (>= m 0) (<= m k) (<= m (- n k)) (>= e (* m m)) (<= (* 2 e) (* n (- n 1))))",
+  "defs": {
+   "pairs": "(/ (* n (- n 1)) 2)",
+   "acc": "(- 1 (/ e pairs))"
+  },
+  "fixed": "无并列的完整排名。n 是股票数，k 是入选数，m 是真实前 k 名中落选的只数，e 为顺序错误的股票对数。m 位落选者各自被 m 位入选的后排股压过，所以 e ≥ m²。计数按整数解释，代数检验允许实数。",
+  "hyp": [
+   [
+    "选取五只",
+    "(= k 5)"
+   ],
+   [
+    "排错不超过八对",
+    "(<= e 8)"
+   ]
+  ],
+  "goal": "(> (- k m) 2)",
+  "expected": "yes",
+  "links": [
+   "C02",
+   "C04"
+  ],
+  "scope": "代数部分",
+  "target": "真实前 k 名至少入选 3 只。计数取整数时，k−m > 2 即为此结论。",
+  "cases": [
+   {
+    "state": "open",
+    "models": [
+     "((n 10.0) (k 5.0) (m 0.0) (e 0.0))",
+     "((n 10.0) (k 2.0) (m 0.0) (e 0.0))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((n 10.0) (k 5.0) (m 0.0) (e 0.0))",
+     "((n 10.0) (k 5.0) (m 4.0) (e 16.0))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((n 10.0) (k 5.0) (m 0.0) (e 0.0))",
+     "((n 10.0) (k 2.0) (m 0.0) (e 0.0))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "yes",
+    "models": [
+     "((n 10.0) (k 5.0) (m 0.0) (e 0.0))",
+     null
+    ],
+    "minimal": [
+     3
+    ]
+   }
+  ],
+  "smt": "(set-logic QF_NRA)\n(set-option :timeout 10000)\n(declare-const n Real)\n(declare-const k Real)\n(declare-const m Real)\n(declare-const e Real)\n(define-fun pairs () Real (/ (* n (- n 1)) 2))\n(define-fun acc () Real (- 1 (/ e pairs)))\n(assert (and (>= n 2) (>= k 1) (< k n) (>= m 0) (<= m k) (<= m (- n k)) (>= e (* m m)) (<= (* 2 e) (* n (- n 1)))))\n(assert (= k 5))\n(assert (<= e 8))\n; Can the claim hold?\n(push)\n(assert (> (- k m) 2))\n(check-sat)\n(pop)\n; Can its negation hold?\n(assert (not (> (- k m) 2)))\n(check-sat)\n"
+ },
+ {
+  "id": "C04",
+  "title": "单只仓位不超七成，最多只亏七成？",
+  "claim": "第一只股票占七成且归零，另一只没有归零。整个组合至少保留初始财富的三成。",
+  "math": "W = 0.3b",
+  "steps": [
+   "若第二只股票也跌一半，最终只剩 15%。",
+   "若第二只持平，最终剩 30%。仓位约束可以控制一个头寸的直接损失，不能约束其余头寸的表现。"
+  ],
+  "limit": "不允许卖空和杠杆。若要保证剩三成，需要第二只至少不亏。",
+  "vars": "w a b",
+  "base": "(and (>= w 0) (<= w 1) (>= a 0) (>= b 0))",
+  "defs": {
+   "W": "(+ (* w a) (* (- 1 w) b))"
+  },
+  "fixed": "一段持有期内两项资产收益倍数为 a、b，第一项权重 w。无杠杆，无外部现金流，无费用。W 为组合财富倍数。",
+  "hyp": [
+   [
+    "第一只占 70%",
+    "(= w (/ 7 10))"
+   ],
+   [
+    "第一只归零",
+    "(= a 0)"
+   ],
+   [
+    "第二只没有归零",
+    "(> b 0)"
+   ]
+  ],
+  "goal": "(>= W (/ 3 10))",
+  "expected": "open",
+  "links": [
+   "C05",
+   "W01"
+  ],
+  "scope": "全式",
+  "target": "期末财富至少保留本金的三成。",
+  "cases": [
+   {
+    "state": "open",
+    "models": [
+     "((w 0.0) (a 0.0) (b 2.0))",
+     "((w 0.0) (a 0.0) (b 0.0))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((w (/ 7.0 10.0)) (a 0.0) (b 2.0))",
+     "((w (/ 7.0 10.0)) (a 0.0) (b 0.0))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((w 0.0) (a 0.0) (b 2.0))",
+     "((w 0.0) (a 0.0) (b 0.0))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((w (/ 7.0 10.0)) (a 0.0) (b 2.0))",
+     "((w (/ 7.0 10.0)) (a 0.0) (b 0.0))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((w 0.0) (a 0.0) (b 1.0))",
+     "((w 0.0) (a 0.0) (b (/ 1.0 4.0)))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((w (/ 7.0 10.0)) (a 0.0) (b 1.0))",
+     "((w (/ 7.0 10.0)) (a 0.0) (b (/ 1.0 2.0)))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((w 0.0) (a 0.0) (b 2.0))",
+     "((w 0.0) (a 0.0) (b (/ 1.0 4.0)))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((w (/ 7.0 10.0)) (a 0.0) (b 2.0))",
+     "((w (/ 7.0 10.0)) (a 0.0) (b (/ 1.0 2.0)))"
+    ],
+    "minimal": []
+   }
+  ],
+  "smt": "(set-logic QF_NRA)\n(set-option :timeout 10000)\n(declare-const w Real)\n(declare-const a Real)\n(declare-const b Real)\n(define-fun W () Real (+ (* w a) (* (- 1 w) b)))\n(assert (and (>= w 0) (<= w 1) (>= a 0) (>= b 0)))\n(assert (= w (/ 7 10)))\n(assert (= a 0))\n(assert (> b 0))\n; Can the claim hold?\n(push)\n(assert (>= W (/ 3 10)))\n(check-sat)\n(pop)\n; Can its negation hold?\n(assert (not (>= W (/ 3 10))))\n(check-sat)\n"
+ },
+ {
+  "id": "C05",
+  "title": "同一只股票最多能拖累组合多少？",
+  "claim": "其他资产不跌，第一只最多占七成。无论第一只跌多少，期末至少保留初始财富的三成。",
+  "math": "W ≥ 1 − w ≥ 30%",
+  "steps": [
+   "第一只最多损失全部投入。另一只的期末价值至少等于初始投入。",
+   "第一只占七成且归零、第二只持平，可以恰好碰到下界。"
+  ],
+  "limit": "撤去“其余资产不跌”的前提，保证就消失了。",
+  "vars": "w a b",
+  "base": "(and (>= w 0) (<= w 1) (>= a 0) (>= b 0))",
+  "defs": {
+   "W": "(+ (* w a) (* (- 1 w) b))"
+  },
+  "fixed": "一段持有期内两项资产收益倍数为 a、b，第一项权重 w。无杠杆，无外部现金流，无费用。W 为组合财富倍数。",
+  "hyp": [
+   [
+    "第一只不超过 70%",
+    "(<= w (/ 7 10))"
+   ],
+   [
+    "其余资产不跌",
+    "(>= b 1)"
+   ]
+  ],
+  "goal": "(>= W (/ 3 10))",
+  "expected": "yes",
+  "links": [
+   "C04",
+   "W01"
+  ],
+  "scope": "全式",
+  "target": "期末财富至少保留本金的三成。",
+  "cases": [
+   {
+    "state": "open",
+    "models": [
+     "((w 0.0) (a 0.0) (b 2.0))",
+     "((w 0.0) (a 0.0) (b 0.0))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((w 0.0) (a 0.0) (b 2.0))",
+     "((w 0.0) (a 0.0) (b 0.0))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((w 0.0) (a 0.0) (b 2.0))",
+     "((w (/ 3.0 4.0)) (a 0.0) (b (/ 9.0 8.0)))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "yes",
+    "models": [
+     "((w 0.0) (a 0.0) (b 2.0))",
+     null
+    ],
+    "minimal": [
+     3
+    ]
+   }
+  ],
+  "smt": "(set-logic QF_NRA)\n(set-option :timeout 10000)\n(declare-const w Real)\n(declare-const a Real)\n(declare-const b Real)\n(define-fun W () Real (+ (* w a) (* (- 1 w) b)))\n(assert (and (>= w 0) (<= w 1) (>= a 0) (>= b 0)))\n(assert (<= w (/ 7 10)))\n(assert (>= b 1))\n; Can the claim hold?\n(push)\n(assert (>= W (/ 3 10)))\n(check-sat)\n(pop)\n; Can its negation hold?\n(assert (not (>= W (/ 3 10))))\n(check-sat)\n"
+ },
+ {
+  "id": "W01",
+  "title": "跌掉一半，再涨一半能回本吗？",
+  "claim": "先跌再涨，幅度相同且大于零时，期末至少回到起点。",
+  "math": "(1−x)(1+x) = 1−x²",
+  "steps": [
+   "第二次涨幅作用在更小的本金上。",
+   "跌 50% 后涨 50%，1 元变成 0.75 元。",
+   "只要 x 大于零，x² 就会从期末财富中扣掉。"
+  ],
+  "limit": "固定的是收益率幅度。如果两笔是绝对金额相等的盈亏，就能抵消。",
+  "vars": "x y",
+  "base": "(and (>= x 0) (< x 1) (>= y 0))",
+  "defs": {
+   "W": "(* (- 1 x) (+ 1 y))"
+  },
+  "fixed": "初始本金为 1，先跌 x 后涨 y，0 ≤ x < 1，y ≥ 0，均用小数。无中途现金流，不计费用。",
+  "hyp": [
+   [
+    "确实发生下跌",
+    "(> x 0)"
+   ],
+   [
+    "随后上涨同样比例",
+    "(= y x)"
+   ]
+  ],
+  "goal": "(>= W 1)",
+  "expected": "no",
+  "links": [
+   "W02",
+   "W03"
+  ],
+  "scope": "全式",
+  "target": "终值不低于本金。",
+  "cases": [
+   {
+    "state": "open",
+    "models": [
+     "((x 0.0) (y 0.0))",
+     "((x (/ 1.0 2.0)) (y 0.0))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((x (/ 1.0 2.0)) (y 2.0))",
+     "((x (/ 1.0 2.0)) (y 0.0))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((x 0.0) (y 0.0))",
+     "((x (/ 1.0 2.0)) (y (/ 1.0 2.0)))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "no",
+    "models": [
+     null,
+     "((x (/ 1.0 2.0)) (y (/ 1.0 2.0)))"
+    ],
+    "minimal": [
+     3
+    ]
+   }
+  ],
+  "smt": "(set-logic QF_NRA)\n(set-option :timeout 10000)\n(declare-const x Real)\n(declare-const y Real)\n(define-fun W () Real (* (- 1 x) (+ 1 y)))\n(assert (and (>= x 0) (< x 1) (>= y 0)))\n(assert (> x 0))\n(assert (= y x))\n; Can the claim hold?\n(push)\n(assert (>= W 1))\n(check-sat)\n(pop)\n; Can its negation hold?\n(assert (not (>= W 1)))\n(check-sat)\n"
+ },
+ {
+  "id": "W02",
+  "title": "回本究竟要涨多少？",
+  "claim": "从下跌后的本金恰好回到原值，当且仅当涨幅等于跌幅除以剩余比例。",
+  "math": "y = x / (1−x)",
+  "steps": [
+   "回本要求 (1−x)(1+y) = 1。",
+   "只要没有归零，就能两边同除以 1−x。跌 20% 需要涨 25%，跌 80% 需要涨 400%。"
+  ],
+  "limit": "完全归零排除在模型外。没有新增资金时，零本金无法靠有限收益率恢复。",
+  "vars": "x y",
+  "base": "(and (>= x 0) (< x 1) (>= y 0))",
+  "defs": {
+   "W": "(* (- 1 x) (+ 1 y))"
+  },
+  "fixed": "初始本金为 1，先跌 x 后涨 y，0 ≤ x < 1，y ≥ 0，均用小数。无中途现金流，不计费用。",
+  "hyp": [],
+  "goal": "(= (= W 1) (= y (/ x (- 1 x))))",
+  "expected": "yes",
+  "links": [
+   "W01",
+   "W04"
+  ],
+  "scope": "全式",
+  "target": "恰好回本，当且仅当 y = x / (1−x)。",
+  "cases": [
+   {
+    "state": "yes",
+    "models": [
+     "((x 0.0) (y 0.0))",
+     null
+    ],
+    "minimal": [
+     0
+    ]
+   }
+  ],
+  "smt": "(set-logic QF_NRA)\n(set-option :timeout 10000)\n(declare-const x Real)\n(declare-const y Real)\n(define-fun W () Real (* (- 1 x) (+ 1 y)))\n(assert (and (>= x 0) (< x 1) (>= y 0)))\n; Can the claim hold?\n(push)\n(assert (= (= W 1) (= y (/ x (- 1 x)))))\n(check-sat)\n(pop)\n; Can its negation hold?\n(assert (not (= (= W 1) (= y (/ x (- 1 x))))))\n(check-sat)\n"
+ },
+ {
+  "id": "W03",
+  "title": "平均涨幅相同，波动会损失多少？",
+  "claim": "两期算术平均倍数固定时，均匀增长比实际路径多出的财富恰好等于两期倍数差平方的四分之一。",
+  "math": "M² − ab = (a−b)² / 4",
+  "steps": [
+   "把平均倍数 M 连乘两次。",
+   "展开平方，扣除实际的乘积 ab，再配方即可。",
+   "一涨 60%、一跌 40% 的平均回报为 10%，实际财富 0.96，和均匀增长的 1.21 相差 0.25。"
+  ],
+  "limit": "比较固定算术均值的两期路径，不表示任何低波动资产都优于高波动资产。",
+  "vars": "a b",
+  "base": "(and (>= a 0) (>= b 0))",
+  "defs": {
+   "M": "(/ (+ a b) 2)",
+   "W": "(* a b)"
+  },
+  "fixed": "单一资产两期财富倍数为 a、b，M 为两期算术平均倍数。无外部资金流。",
+  "hyp": [],
+  "goal": "(= (* 4 (- (* M M) W)) (* (- a b) (- a b)))",
+  "expected": "yes",
+  "links": [
+   "W01",
+   "W04",
+   "L02"
+  ],
+  "scope": "全式",
+  "target": "两期均匀增长和实际增长的终值之差为 (a−b)² / 4。",
+  "cases": [
+   {
+    "state": "yes",
+    "models": [
+     "((a 0.0) (b 0.0))",
+     null
+    ],
+    "minimal": [
+     0
+    ]
+   }
+  ],
+  "smt": "(set-logic QF_NRA)\n(set-option :timeout 10000)\n(declare-const a Real)\n(declare-const b Real)\n(define-fun M () Real (/ (+ a b) 2))\n(define-fun W () Real (* a b))\n(assert (and (>= a 0) (>= b 0)))\n; Can the claim hold?\n(push)\n(assert (= (* 4 (- (* M M) W)) (* (- a b) (- a b))))\n(check-sat)\n(pop)\n; Can its negation hold?\n(assert (not (= (* 4 (- (* M M) W)) (* (- a b) (- a b)))))\n(check-sat)\n"
+ },
+ {
+  "id": "W04",
+  "title": "两期回报次序互换，追加资金后结果还一样吗？",
+  "claim": "在两期之间追加一笔正资金，若 b 比 a 高，把更高的回报留到第二期会得到更多财富。",
+  "math": "A − B = c(b−a)",
+  "steps": [
+   "原本金无论如何都乘以 ab。",
+   "只有新增的 c 受次序影响，它分别乘以 b 或 a。",
+   "把追加金额改成零，次序就不影响最终财富。"
+  ],
+  "limit": "固定的是同两项收益和同一笔投入。中途取款时方向可能相反。",
+  "vars": "a b c",
+  "base": "(and (>= a 0) (>= b 0) (>= c 0))",
+  "defs": {
+   "A": "(* (+ a c) b)",
+   "B": "(* (+ b c) a)"
+  },
+  "fixed": "初始本金为 1。两期财富倍数 a、b，第一期结束后追加 c。A 先经历 a 后经历 b，B 先经历 b 后经历 a。",
+  "hyp": [
+   [
+    "中途有正的追加投入",
+    "(> c 0)"
+   ],
+   [
+    "b 高于 a",
+    "(> b a)"
+   ]
+  ],
+  "goal": "(> A B)",
+  "expected": "yes",
+  "links": [
+   "W02",
+   "W03"
+  ],
+  "scope": "全式",
+  "target": "先经历 a 再经历 b 的终值更高。",
+  "cases": [
+   {
+    "state": "open",
+    "models": [
+     "((a 0.0) (b 1.0) (c 1.0))",
+     "((a 0.0) (b 0.0) (c 0.0))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((a 0.0) (b 1.0) (c 1.0))",
+     "((a 0.0) (b 0.0) (c 1.0))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((a 0.0) (b 1.0) (c 1.0))",
+     "((a 0.0) (b 1.0) (c 0.0))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "yes",
+    "models": [
+     "((a 0.0) (b 1.0) (c 1.0))",
+     null
+    ],
+    "minimal": [
+     3
+    ]
+   }
+  ],
+  "smt": "(set-logic QF_NRA)\n(set-option :timeout 10000)\n(declare-const a Real)\n(declare-const b Real)\n(declare-const c Real)\n(define-fun A () Real (* (+ a c) b))\n(define-fun B () Real (* (+ b c) a))\n(assert (and (>= a 0) (>= b 0) (>= c 0)))\n(assert (> c 0))\n(assert (> b a))\n; Can the claim hold?\n(push)\n(assert (> A B))\n(check-sat)\n(pop)\n; Can its negation hold?\n(assert (not (> A B)))\n(check-sat)\n"
+ },
+ {
+  "id": "L01",
+  "title": "十次对八次，期望收益必然为正吗？",
+  "claim": "单次胜率 80%，期望净收益率大于零。",
+  "math": "E = pg − (1−p)l",
+  "steps": [
+   "如果每赢一次赚 1%，每输一次亏 10%，期望收益率为 −1.2%。",
+   "若赢一次赚 5%，输一次仍亏 10%，期望收益率为 +2%。",
+   "只知道判断方向正确的比例，无法确定收益方向。"
+  ],
+  "limit": "这里胜率指概率，有限样本的胜率还存在估计误差。",
+  "vars": "p g l",
+  "base": "(and (>= p 0) (<= p 1) (> g 0) (> l 0) (<= l 1))",
+  "defs": {
+   "E": "(- (* p g) (* (- 1 p) l))"
+  },
+  "fixed": "每次盈利概率 p，赢时收益率 g 为正，输时损失比例 l 大于零且不超过 1。E 是单次期望净收益率。",
+  "hyp": [
+   [
+    "盈利概率为 80%",
+    "(= p (/ 4 5))"
+   ]
+  ],
+  "goal": "(> E 0)",
+  "expected": "open",
+  "links": [
+   "L02",
+   "R08"
+  ],
+  "scope": "全式",
+  "target": "单期期望净收益率为正。",
+  "cases": [
+   {
+    "state": "open",
+    "models": [
+     "((p 1.0) (g 1.0) (l (/ 1.0 2.0)))",
+     "((p 0.0) (g 1.0) (l (/ 1.0 2.0)))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((p (/ 4.0 5.0)) (g 2.0) (l (/ 1.0 2.0)))",
+     "((p (/ 4.0 5.0)) (g (/ 1.0 16.0)) (l (/ 1.0 2.0)))"
+    ],
+    "minimal": []
+   }
+  ],
+  "smt": "(set-logic QF_NRA)\n(set-option :timeout 10000)\n(declare-const p Real)\n(declare-const g Real)\n(declare-const l Real)\n(define-fun E () Real (- (* p g) (* (- 1 p) l)))\n(assert (and (>= p 0) (<= p 1) (> g 0) (> l 0) (<= l 1)))\n(assert (= p (/ 4 5)))\n; Can the claim hold?\n(push)\n(assert (> E 0))\n(check-sat)\n(pop)\n; Can its negation hold?\n(assert (not (> E 0)))\n(check-sat)\n"
+ },
+ {
+  "id": "L02",
+  "title": "单次公平，一胜一负后会怎样？",
+  "claim": "每次输赢各半、盈亏幅度相同且大于零，单次期望收益为零，恰好一胜一负的终值却低于本金。",
+  "math": "E = 0，(1+g)(1−g) < 1",
+  "steps": [
+   "单次收益正负等幅，均值为零。",
+   "一胜一负路径上，财富倍数为 1−g²。",
+   "结论限定在指定路径。它与总体期望财富不变可以同时成立。"
+  ],
+  "limit": "如果要从单次期望推出多期期望，还需要条件均值等假设。模拟中采用独立同分布抽取。",
+  "vars": "p g l",
+  "base": "(and (>= p 0) (<= p 1) (> g 0) (> l 0) (<= l 1))",
+  "defs": {
+   "E": "(- (* p g) (* (- 1 p) l))"
+  },
+  "fixed": "每次盈利概率 p，赢时收益率 g 为正，输时损失比例 l 大于零且不超过 1。E 是单次期望净收益率。",
+  "hyp": [
+   [
+    "输赢各半",
+    "(= p (/ 1 2))"
+   ],
+   [
+    "盈亏幅度相同",
+    "(= g l)"
+   ]
+  ],
+  "goal": "(and (= E 0) (< (* (+ 1 g) (- 1 l)) 1))",
+  "expected": "yes",
+  "links": [
+   "L01",
+   "W03",
+   "L03"
+  ],
+  "scope": "全式",
+  "target": "单期期望收益率为零，恰好一胜一负时终值低于本金。",
+  "cases": [
+   {
+    "state": "open",
+    "models": [
+     "((p (/ 1.0 2.0)) (g (/ 1.0 2.0)) (l (/ 1.0 2.0)))",
+     "((p 0.0) (g 1.0) (l (/ 1.0 2.0)))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((p (/ 1.0 2.0)) (g (/ 1.0 2.0)) (l (/ 1.0 2.0)))",
+     "((p (/ 1.0 2.0)) (g 2.0) (l (/ 1.0 2.0)))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((p (/ 1.0 2.0)) (g (/ 1.0 2.0)) (l (/ 1.0 2.0)))",
+     "((p 0.0) (g (/ 1.0 2.0)) (l (/ 1.0 2.0)))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "yes",
+    "models": [
+     "((p (/ 1.0 2.0)) (g (/ 1.0 2.0)) (l (/ 1.0 2.0)))",
+     null
+    ],
+    "minimal": [
+     3
+    ]
+   }
+  ],
+  "smt": "(set-logic QF_NRA)\n(set-option :timeout 10000)\n(declare-const p Real)\n(declare-const g Real)\n(declare-const l Real)\n(define-fun E () Real (- (* p g) (* (- 1 p) l)))\n(assert (and (>= p 0) (<= p 1) (> g 0) (> l 0) (<= l 1)))\n(assert (= p (/ 1 2)))\n(assert (= g l))\n; Can the claim hold?\n(push)\n(assert (and (= E 0) (< (* (+ 1 g) (- 1 l)) 1)))\n(check-sat)\n(pop)\n; Can its negation hold?\n(assert (not (and (= E 0) (< (* (+ 1 g) (- 1 l)) 1))))\n(check-sat)\n"
+ },
+ {
+  "id": "L03",
+  "title": "多一个同样普通的人，纪录更容易出现吗？",
+  "claim": "原有一人尚不保证达到目标，再加入一名有正概率达标的独立参与者，至少一人达标的概率严格提高。",
+  "math": "U − p = (1−p)q",
+  "steps": [
+   "两人都不达标的概率为 (1−p)(1−q)。",
+   "用 1 减去它，再扣掉原来那人的概率，得到额外的 (1−p)q。",
+   "人数增加时，可以继续对未达标的概率做乘法。"
+  ],
+  "limit": "若两人总是做同样的交易，独立性可能完全失效。",
+  "vars": "p q",
+  "base": "(and (>= p 0) (<= p 1) (>= q 0) (<= q 1))",
+  "defs": {
+   "U": "(- (+ p q) (* p q))"
+  },
+  "fixed": "两名参与者出现指定好成绩的事件相互独立，概率 p、q。U 为至少一人达到该成绩的概率。",
+  "hyp": [
+   [
+    "原有一人未必成功",
+    "(< p 1)"
+   ],
+   [
+    "新人有可能成功",
+    "(> q 0)"
+   ]
+  ],
+  "goal": "(> U p)",
+  "expected": "yes",
+  "links": [
+   "L04",
+   "L01"
+  ],
+  "scope": "全式",
+  "target": "两人中至少一人达标的概率严格大于原来一人的达标概率。",
+  "cases": [
+   {
+    "state": "open",
+    "models": [
+     "((p 0.0) (q (/ 1.0 2.0)))",
+     "((p 0.0) (q 0.0))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((p 0.0) (q (/ 1.0 2.0)))",
+     "((p 0.0) (q 0.0))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((p 0.0) (q (/ 1.0 2.0)))",
+     "((p 1.0) (q (/ 1.0 2.0)))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "yes",
+    "models": [
+     "((p 0.0) (q (/ 1.0 2.0)))",
+     null
+    ],
+    "minimal": [
+     3
+    ]
+   }
+  ],
+  "smt": "(set-logic QF_NRA)\n(set-option :timeout 10000)\n(declare-const p Real)\n(declare-const q Real)\n(define-fun U () Real (- (+ p q) (* p q)))\n(assert (and (>= p 0) (<= p 1) (>= q 0) (<= q 1)))\n(assert (< p 1))\n(assert (> q 0))\n; Can the claim hold?\n(push)\n(assert (> U p))\n(check-sat)\n(pop)\n; Can its negation hold?\n(assert (not (> U p)))\n(check-sat)\n"
+ },
+ {
+  "id": "L04",
+  "title": "上榜会提高下一期的胜率吗？",
+  "claim": "两次成功独立时，只筛出第一期成功的人，其第二期胜率仍等于无条件胜率。",
+  "math": "P(次期成功 | 首期成功) = s/p = q",
+  "steps": [
+   "按首期成功这一条件筛人，分母从 1 变成 p。",
+   "独立性给出 s = pq，因此条件胜率仍为 q。",
+   "去掉独立前提，同一份榜单可能对应完全不同的后续表现。"
+  ],
+  "limit": "真实能力差异、共同行情或前期财富带来的资源优势都可能破坏独立性。",
+  "vars": "p q s",
+  "base": "(and (> p 0) (< p 1) (>= q 0) (<= q 1) (>= s 0) (<= s p) (<= s q) (>= s (- (+ p q) 1)))",
+  "defs": {
+   "C": "(/ s p)"
+  },
+  "fixed": "第一期成功概率 p，下一期成功概率 q，两次均成功的概率 s，满足联合概率的上下界。C 是已知第一期成功后的第二期胜率。",
+  "hyp": [
+   [
+    "前后两次成功独立",
+    "(= s (* p q))"
+   ]
+  ],
+  "goal": "(= C q)",
+  "expected": "yes",
+  "links": [
+   "L03",
+   "I01"
+  ],
+  "scope": "全式",
+  "target": "已知第一期成功后的第二期胜率仍等于 q。",
+  "cases": [
+   {
+    "state": "open",
+    "models": [
+     "((p (/ 1.0 2.0)) (q 0.0) (s 0.0))",
+     "((p (/ 1.0 2.0)) (q (/ 1.0 2.0)) (s 0.0))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "yes",
+    "models": [
+     "((p (/ 1.0 2.0)) (q 0.0) (s 0.0))",
+     null
+    ],
+    "minimal": [
+     1
+    ]
+   }
+  ],
+  "smt": "(set-logic QF_NRA)\n(set-option :timeout 10000)\n(declare-const p Real)\n(declare-const q Real)\n(declare-const s Real)\n(define-fun C () Real (/ s p))\n(assert (and (> p 0) (< p 1) (>= q 0) (<= q 1) (>= s 0) (<= s p) (<= s q) (>= s (- (+ p q) 1))))\n(assert (= s (* p q)))\n; Can the claim hold?\n(push)\n(assert (= C q))\n(check-sat)\n(pop)\n; Can its negation hold?\n(assert (not (= C q)))\n(check-sat)\n"
+ },
+ {
+  "id": "I01",
+  "title": "免费知道未来，最优期望会下降吗？",
+  "claim": "行动集合不变且可以忽略信息，事先完全看清状态的最优期望收益不会降低。",
+  "math": "V = E[max(A,B)] − max(E[A],E[B]) ≥ 0",
+  "steps": [
+   "在每个状态都取较好行动，逐状态不低于固定选 A，亦不低于固定选 B。",
+   "分别按状态加权，再取两种固定行动的较大者，这个不等式仍成立。"
+  ],
+  "limit": "只对模型中的最优决策成立。人可能误用信息，购买信息也可能昂贵。",
+  "vars": "p a b c d",
+  "base": "(and (>= p 0) (<= p 1))",
+  "defs": {
+   "M": "(ite (> a b) a b)",
+   "N": "(ite (> c d) c d)",
+   "A": "(+ (* p a) (* (- 1 p) c))",
+   "B": "(+ (* p b) (* (- 1 p) d))",
+   "V": "(- (+ (* p M) (* (- 1 p) N)) (ite (> A B) A B))"
+  },
+  "fixed": "两个状态，概率 p 和 1−p。状态一两项行动的净收益为 a、b，状态二为 c、d。以期望收益为目标，信号免费且可以忽略。V 是事先知道状态后最优期望收益的提升。",
+  "hyp": [],
+  "goal": "(>= V 0)",
+  "expected": "yes",
+  "links": [
+   "I02",
+   "I03"
+  ],
+  "scope": "全式",
+  "target": "免费预知的价值 V 不低于零。",
+  "cases": [
+   {
+    "state": "yes",
+    "models": [
+     "((p 0.0) (a 0.0) (b 0.0) (c 0.0) (d 0.0))",
+     null
+    ],
+    "minimal": [
+     0
+    ]
+   }
+  ],
+  "smt": "(set-logic QF_NRA)\n(set-option :timeout 10000)\n(declare-const p Real)\n(declare-const a Real)\n(declare-const b Real)\n(declare-const c Real)\n(declare-const d Real)\n(define-fun M () Real (ite (> a b) a b))\n(define-fun N () Real (ite (> c d) c d))\n(define-fun A () Real (+ (* p a) (* (- 1 p) c)))\n(define-fun B () Real (+ (* p b) (* (- 1 p) d)))\n(define-fun V () Real (- (+ (* p M) (* (- 1 p) N)) (ite (> A B) A B)))\n(assert (and (>= p 0) (<= p 1)))\n; Can the claim hold?\n(push)\n(assert (>= V 0))\n(check-sat)\n(pop)\n; Can its negation hold?\n(assert (not (>= V 0)))\n(check-sat)\n"
+ },
+ {
+  "id": "I02",
+  "title": "完全准确的信息，价值能是零吗？",
+  "claim": "若同一行动在两个状态下都不差于另一行动，预知状态没有额外毛收益。",
+  "math": "a ≥ b，c ≥ d　⟹　V = 0",
+  "steps": [
+   "不知状态也可以始终做 A。",
+   "知道状态后，每个状态中的最优收益仍由 A 实现。",
+   "信息对区分状态可能毫无误差，对这次选择却没有增量价值。"
+  ],
+  "limit": "改变行动集合、目标函数或风险约束，就要重新求值。",
+  "vars": "p a b c d",
+  "base": "(and (>= p 0) (<= p 1))",
+  "defs": {
+   "M": "(ite (> a b) a b)",
+   "N": "(ite (> c d) c d)",
+   "A": "(+ (* p a) (* (- 1 p) c))",
+   "B": "(+ (* p b) (* (- 1 p) d))",
+   "V": "(- (+ (* p M) (* (- 1 p) N)) (ite (> A B) A B))"
+  },
+  "fixed": "两个状态，概率 p 和 1−p。状态一两项行动的净收益为 a、b，状态二为 c、d。以期望收益为目标，信号免费且可以忽略。V 是事先知道状态后最优期望收益的提升。",
+  "hyp": [
+   [
+    "状态一选 A 不差",
+    "(>= a b)"
+   ],
+   [
+    "状态二选 A 不差",
+    "(>= c d)"
+   ]
+  ],
+  "goal": "(= V 0)",
+  "expected": "yes",
+  "links": [
+   "I01",
+   "I03"
+  ],
+  "scope": "全式",
+  "target": "免费预知的价值 V 为零。",
+  "cases": [
+   {
+    "state": "open",
+    "models": [
+     "((p 0.0) (a 0.0) (b 0.0) (c 0.0) (d 0.0))",
+     "((p (/ 1.0 2.0)) (a 0.0) (b (- 1.0)) (c (- 2.0)) (d 0.0))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((p 0.0) (a 0.0) (b 0.0) (c 0.0) (d 0.0))",
+     "((p (/ 1.0 2.0)) (a 1.0) (b 0.0) (c (- 2.0)) (d 0.0))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((p 0.0) (a 0.0) (b 0.0) (c 0.0) (d 0.0))",
+     "((p (/ 1.0 2.0)) (a (- 2.0)) (b 0.0) (c 1.0) (d 0.0))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "yes",
+    "models": [
+     "((p 0.0) (a 0.0) (b 0.0) (c 0.0) (d 0.0))",
+     null
+    ],
+    "minimal": [
+     3
+    ]
+   }
+  ],
+  "smt": "(set-logic QF_NRA)\n(set-option :timeout 10000)\n(declare-const p Real)\n(declare-const a Real)\n(declare-const b Real)\n(declare-const c Real)\n(declare-const d Real)\n(define-fun M () Real (ite (> a b) a b))\n(define-fun N () Real (ite (> c d) c d))\n(define-fun A () Real (+ (* p a) (* (- 1 p) c)))\n(define-fun B () Real (+ (* p b) (* (- 1 p) d)))\n(define-fun V () Real (- (+ (* p M) (* (- 1 p) N)) (ite (> A B) A B)))\n(assert (and (>= p 0) (<= p 1)))\n(assert (>= a b))\n(assert (>= c d))\n; Can the claim hold?\n(push)\n(assert (= V 0))\n(check-sat)\n(pop)\n; Can its negation hold?\n(assert (not (= V 0)))\n(check-sat)\n"
+ },
+ {
+  "id": "I03",
+  "title": "什么时候值得为预知状态付费？",
+  "claim": "两种状态都可能出现且各有不同的严格最优行动，免费预知状态具有严格正的价值。",
+  "math": "V = min[p(a−b), (1−p)(d−c)] > 0",
+  "steps": [
+   "若不知情时总选 B，信息能挽回状态一的失误。总选 A，信息能挽回状态二的失误。",
+   "未获信息时已经选择了损失较小的方案，所以信息价值是两项损失的较小者。"
+  ],
+  "limit": "这是愿意为完美信息付费的上限。现实利润预测通常不等于完全知道未来股价。",
+  "vars": "p a b c d",
+  "base": "(and (>= p 0) (<= p 1))",
+  "defs": {
+   "M": "(ite (> a b) a b)",
+   "N": "(ite (> c d) c d)",
+   "A": "(+ (* p a) (* (- 1 p) c))",
+   "B": "(+ (* p b) (* (- 1 p) d))",
+   "V": "(- (+ (* p M) (* (- 1 p) N)) (ite (> A B) A B))"
+  },
+  "fixed": "两个状态，概率 p 和 1−p。状态一两项行动的净收益为 a、b，状态二为 c、d。以期望收益为目标，信号免费且可以忽略。V 是事先知道状态后最优期望收益的提升。",
+  "hyp": [
+   [
+    "两种状态均有正概率",
+    "(and (> p 0) (< p 1))"
+   ],
+   [
+    "状态一选 A 更好",
+    "(> a b)"
+   ],
+   [
+    "状态二选 B 更好",
+    "(> d c)"
+   ]
+  ],
+  "goal": "(and (> V 0) (= V (ite (< (* p (- a b)) (* (- 1 p) (- d c))) (* p (- a b)) (* (- 1 p) (- d c)))))",
+  "expected": "yes",
+  "links": [
+   "I01",
+   "I02",
+   "I04"
+  ],
+  "scope": "全式",
+  "target": "价值 V 为正，且等于 p(a−b) 和 (1−p)(d−c) 中的较小者。",
+  "cases": [
+   {
+    "state": "open",
+    "models": [
+     "((p (/ 1.0 2.0)) (a 0.0) (b (- 1.0)) (c 0.0) (d 2.0))",
+     "((p 0.0) (a 0.0) (b 0.0) (c 0.0) (d 0.0))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((p (/ 1.0 2.0)) (a 0.0) (b (- 1.0)) (c 0.0) (d 1.0))",
+     "((p (/ 1.0 2.0)) (a 0.0) (b 0.0) (c 0.0) (d 0.0))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((p (/ 1.0 2.0)) (a 1.0) (b 0.0) (c 0.0) (d 1.0))",
+     "((p 0.0) (a 0.0) (b (- 1.0)) (c 0.0) (d 0.0))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((p (/ 1.0 2.0)) (a 0.0) (b (- 1.0)) (c (- 1.0)) (d 0.0))",
+     "((p (/ 1.0 2.0)) (a 0.0) (b (- 1.0)) (c 0.0) (d 0.0))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((p (/ 1.0 2.0)) (a 0.0) (b (- 2.0)) (c 0.0) (d 1.0))",
+     "((p 0.0) (a 0.0) (b 0.0) (c (- 1.0)) (d 0.0))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((p (/ 1.0 2.0)) (a 0.0) (b (- 1.0)) (c (- 1.0)) (d 0.0))",
+     "((p (/ 1.0 2.0)) (a 0.0) (b 0.0) (c (- 1.0)) (d 0.0))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((p (/ 1.0 2.0)) (a 1.0) (b 0.0) (c (- 1.0)) (d 0.0))",
+     "((p 0.0) (a 0.0) (b (- 1.0)) (c 0.0) (d 1.0))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "yes",
+    "models": [
+     "((p (/ 1.0 2.0)) (a 0.0) (b (- 1.0)) (c 0.0) (d 1.0))",
+     null
+    ],
+    "minimal": [
+     7
+    ]
+   }
+  ],
+  "smt": "(set-logic QF_NRA)\n(set-option :timeout 10000)\n(declare-const p Real)\n(declare-const a Real)\n(declare-const b Real)\n(declare-const c Real)\n(declare-const d Real)\n(define-fun M () Real (ite (> a b) a b))\n(define-fun N () Real (ite (> c d) c d))\n(define-fun A () Real (+ (* p a) (* (- 1 p) c)))\n(define-fun B () Real (+ (* p b) (* (- 1 p) d)))\n(define-fun V () Real (- (+ (* p M) (* (- 1 p) N)) (ite (> A B) A B)))\n(assert (and (>= p 0) (<= p 1)))\n(assert (and (> p 0) (< p 1)))\n(assert (> a b))\n(assert (> d c))\n; Can the claim hold?\n(push)\n(assert (and (> V 0) (= V (ite (< (* p (- a b)) (* (- 1 p) (- d c))) (* p (- a b)) (* (- 1 p) (- d c))))))\n(check-sat)\n(pop)\n; Can its negation hold?\n(assert (not (and (> V 0) (= V (ite (< (* p (- a b)) (* (- 1 p) (- d c))) (* p (- a b)) (* (- 1 p) (- d c)))))))\n(check-sat)\n"
+ },
+ {
+  "id": "I04",
+  "title": "选对了更强的一组，就一定赚钱吗？",
+  "claim": "已知第一组跑赢第二组，第一组的绝对收益为正。",
+  "math": "x − M = (1−p)(x−y)",
+  "steps": [
+   "第一组若跌 10%、第二组跌 20%，选中第一组仍会亏钱。",
+   "两组若都上涨，选第一组可能既跑赢又赚钱。",
+   "强弱次序决定相对收益的方向，不能单独决定绝对盈亏。"
+  ],
+  "limit": "A 股实证页的利润先知按事后标签分组。恰好能看到相对占优却亏钱的年度。",
+  "vars": "p x y",
+  "base": "(and (> p 0) (< p 1) (>= x (- 1)) (>= y (- 1)))",
+  "defs": {
+   "M": "(+ (* p x) (* (- 1 p) y))"
+  },
+  "fixed": "把样本股票划成两个互斥且穷尽的组。组一比例 p，等权平均收益率 x，组二平均收益率 y。M 是全样本等权收益率。",
+  "hyp": [
+   [
+    "第一组平均收益更高",
+    "(> x y)"
+   ]
+  ],
+  "goal": "(> x 0)",
+  "expected": "open",
+  "links": [
+   "I01",
+   "I05"
+  ],
+  "scope": "全式",
+  "target": "第一组的绝对收益率严格为正。",
+  "cases": [
+   {
+    "state": "open",
+    "models": [
+     "((p (/ 1.0 2.0)) (x 1.0) (y (- 1.0)))",
+     "((p (/ 1.0 2.0)) (x 0.0) (y (- 1.0)))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((p (/ 1.0 2.0)) (x 1.0) (y 0.0))",
+     "((p (/ 1.0 2.0)) (x 0.0) (y (- (/ 1.0 2.0))))"
+    ],
+    "minimal": []
+   }
+  ],
+  "smt": "(set-logic QF_NRA)\n(set-option :timeout 10000)\n(declare-const p Real)\n(declare-const x Real)\n(declare-const y Real)\n(define-fun M () Real (+ (* p x) (* (- 1 p) y)))\n(assert (and (> p 0) (< p 1) (>= x (- 1)) (>= y (- 1))))\n(assert (> x y))\n; Can the claim hold?\n(push)\n(assert (> x 0))\n(check-sat)\n(pop)\n; Can its negation hold?\n(assert (not (> x 0)))\n(check-sat)\n"
+ },
+ {
+  "id": "I05",
+  "title": "今天创下新高，两年后一定缩水吗？",
+  "claim": "今天是截至当时的严格新高，两年后的行业份额不高于今天。",
+  "math": "now > past　不能确定　later ≤ now",
+  "steps": [
+   "让过去最高份额为 3%，今天为 4%。两年后可以变成 2%，也能变成 6%。",
+   "若事后要求今天是整个样本期的最高点，结论的一部分就已写入筛选条件。"
+  ],
+  "limit": "用当时新高做检验，应只查当时及更早历史。份额变化也不等于股票收益。",
+  "vars": "past now later",
+  "base": "(and (>= past 0) (< past 1) (> now 0) (<= now 1) (>= later 0) (<= later 1))",
+  "defs": {},
+  "fixed": "三个量都按市场份额表示。past 是此前最高份额，now 是今天份额，later 是两年后份额。",
+  "hyp": [
+   [
+    "今天创下截至今天的新高",
+    "(> now past)"
+   ]
+  ],
+  "goal": "(<= later now)",
+  "expected": "open",
+  "links": [
+   "I04",
+   "I06"
+  ],
+  "scope": "全式",
+  "target": "两年后的行业份额不超过今天。",
+  "cases": [
+   {
+    "state": "open",
+    "models": [
+     "((past 0.0) (now (/ 1.0 2.0)) (later 0.0))",
+     "((past 0.0) (now (/ 1.0 2.0)) (later (/ 3.0 4.0)))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "open",
+    "models": [
+     "((past 0.0) (now (/ 1.0 2.0)) (later 0.0))",
+     "((past 0.0) (now (/ 1.0 2.0)) (later (/ 3.0 4.0)))"
+    ],
+    "minimal": []
+   }
+  ],
+  "smt": "(set-logic QF_NRA)\n(set-option :timeout 10000)\n(declare-const past Real)\n(declare-const now Real)\n(declare-const later Real)\n(assert (and (>= past 0) (< past 1) (> now 0) (<= now 1) (>= later 0) (<= later 1)))\n(assert (> now past))\n; Can the claim hold?\n(push)\n(assert (<= later now))\n(check-sat)\n(pop)\n; Can its negation hold?\n(assert (not (<= later now)))\n(check-sat)\n"
+ },
+ {
+  "id": "I06",
+  "title": "缺失的财报会把收益压到多低？",
+  "claim": "固定补入个数时，用一个收益更低的候选替换收益更高的入选者，会严格降低等权均值。",
+  "math": "B − A = (y−x)/(m+1)",
+  "steps": [
+   "替换只改变分子，差额就是两只收益之差除以最终只数。",
+   "重复交换，补入 k 只的最坏情况必可由升序前 k 只实现。",
+   "若补入个数未知，枚举 0 至全部缺失数的每个前缀，取最小均值。反向排列就给出上界。"
+  ],
+  "limit": "机器核对单步交换，有限次交换的推理及穷举测试另列。已知收益固定，允许独立补入缺失标签。",
+  "vars": "m s x y",
+  "base": "(> m 0)",
+  "defs": {
+   "A": "(/ (+ s x) (+ m 1))",
+   "B": "(/ (+ s y) (+ m 1))"
+  },
+  "fixed": "固定已入选的 m 只股票，m > 0，其收益之和为 s。未知标签中，再选一只，备选收益为 x 和 y。A、B 为分别纳入两只备选时的新平均值。",
+  "hyp": [
+   [
+    "x 严格低于 y",
+    "(< x y)"
+   ]
+  ],
+  "goal": "(and (< A B) (= (- B A) (/ (- y x) (+ m 1))))",
+  "expected": "yes",
+  "links": [
+   "I04",
+   "I05"
+  ],
+  "scope": "单步交换",
+  "target": "纳入 x 后的均值严格更低，降幅等于 (y−x)/(m+1)。",
+  "cases": [
+   {
+    "state": "open",
+    "models": [
+     "((m 1.0) (s 0.0) (x 0.0) (y 2.0))",
+     "((m 1.0) (s 0.0) (x 0.0) (y 0.0))"
+    ],
+    "minimal": []
+   },
+   {
+    "state": "yes",
+    "models": [
+     "((m 1.0) (s 0.0) (x (- 1.0)) (y 0.0))",
+     null
+    ],
+    "minimal": [
+     1
+    ]
+   }
+  ],
+  "smt": "(set-logic QF_NRA)\n(set-option :timeout 10000)\n(declare-const m Real)\n(declare-const s Real)\n(declare-const x Real)\n(declare-const y Real)\n(define-fun A () Real (/ (+ s x) (+ m 1)))\n(define-fun B () Real (/ (+ s y) (+ m 1)))\n(assert (> m 0))\n(assert (< x y))\n; Can the claim hold?\n(push)\n(assert (and (< A B) (= (- B A) (/ (- y x) (+ m 1)))))\n(check-sat)\n(pop)\n; Can its negation hold?\n(assert (not (and (< A B) (= (- B A) (/ (- y x) (+ m 1))))))\n(check-sat)\n"
+ }
+]
